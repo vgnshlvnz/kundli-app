@@ -43,7 +43,8 @@ uv run uvicorn kundli_api.app:app      # then open http://127.0.0.1:8000/  (API 
 
 ## Deployment (Cloudflare)
 
-The public site is <https://jathagam.tamizh-jathagam.app/>. It runs on Cloudflare Workers with
+The public site is <https://kundli.tamizh-jathagam.app/> (also served at
+<https://jathagam.tamizh-jathagam.app/>). It runs on Cloudflare Workers with
 [Containers](https://developers.cloudflare.com/containers/), because Swiss Ephemeris is a C library and cannot run
 inside a plain Worker:
 
@@ -63,7 +64,7 @@ cd deploy/cloudflare && npm ci && npx wrangler deploy
 ```
 
 `wrangler deploy` runs `build-assets.sh`, builds and pushes the image, uploads the Worker and attaches the custom
-domain.
+domains.
 
 ## Location data
 
