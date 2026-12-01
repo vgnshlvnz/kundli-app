@@ -100,6 +100,20 @@ input::placeholder { color: var(--maroon); font-style: italic; opacity: 1; }
 .detail-inline { font-size: 0.9em; }
 .method { font-size: 0.88rem; margin: 0.8rem 0 0; }
 
+/* --- reading: the model machine's output, as printed (it contains a box-drawn chart and aligned tables) ------- */
+.reading-status { margin: 0 0 0.6rem; font-weight: 700; color: var(--kumkum); min-height: 1.5em; }
+.reading-wrap {
+  margin: 0 0 0.6rem; overflow: auto; max-height: 70vh; background: var(--ivory);
+  border: 1px solid var(--gold); border-radius: 8px;
+}
+.reading-wrap:has(.reading-text:empty) { display: none; }
+/* Paragraphs wrap; the box-drawn chart (109 characters wide) keeps its shape and scrolls sideways on a phone. */
+.reading-text {
+  margin: 0; padding: 0.9rem 1rem; min-width: 112ch; white-space: pre-wrap; color: var(--maroon);
+  font-family: ui-monospace, "DejaVu Sans Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  font-size: 0.85rem; line-height: 1.45;
+}
+
 .footer { max-width: 1100px; margin: 0 auto 2rem; padding: 0 1.2rem; font-size: 0.85rem; text-align: center; }
 .footer a { color: var(--kumkum); }
 
@@ -126,4 +140,6 @@ input::placeholder { color: var(--maroon); font-style: italic; opacity: 1; }
   .placements tr { break-inside: avoid; }
   .placements thead th { position: static; }
   .result h2 { margin-top: 0.6cm; }
+  .reading-wrap { max-height: none; overflow: visible; border: none; }
+  .reading-text { min-width: 0; padding: 0; font-size: 7pt; }
 }

@@ -1,10 +1,15 @@
 // The page: birth form with place search, the chart from the API, and the placement table below it.
 // All calculation happens in the API; this file only talks to it over HTTP and renders the results.
 
-import { errorMessage, escapeHtml, placeOption, placementTable } from "./render.js";
+import {
+  createSseParser, errorMessage, escapeHtml, placeOption, placementTable, readingProblem, readingRequest,
+} from "./render.js";
 
 const $ = (id) => document.getElementById(id);
-const state = { lang: "en", labels: {}, place: null, lastRequest: null, searchTimer: 0, options: [], active: -1 };
+const state = {
+  lang: "en", labels: {}, place: null, lastRequest: null, searchTimer: 0, options: [], active: -1,
+  reading: null, readingStatus: "",
+};
 
 async function getJson(url, init) {
   const res = await fetch(url, init);
@@ -25,7 +30,9 @@ async function setLanguage(lang) {
   for (const btn of document.querySelectorAll(".lang button")) btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
   document.title = t("ui.APP_TITLE", "Kundli");
   showPlaceInfo();
-  if (state.lastRequest) await submit({ ...state.lastRequest, lang });
+  setReadingStatus(state.readingStatus);
+  // Re-draw the chart in the new language; the reading is English only and is not asked for again.
+  if (state.lastRequest) await submit({ ...state.lastRequest, lang }, { reading: false });
 }
 
 async function loadAyanamsas() {
@@ -119,7 +126,58 @@ function showFoldChoice(request, choices) {
   box.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => submit({ ...request, fold: Number(b.dataset.fold) })));
 }
 
-async function submit(request) {
+// --- reading -------------------------------------------------------------------------------------------------------
+
+function setReadingStatus(key) {
+  state.readingStatus = key;
+  $("reading-status").textContent = key ? t(key) : "";
+}
+
+// Ask for the reading of the chart just cast and show the text as it arrives (it takes a few minutes).
+// A reading still running for an earlier chart is cancelled.
+async function startReading(chart) {
+  state.reading?.abort();
+  const control = new AbortController();
+  state.reading = control;
+  $("reading").textContent = "";
+  $("reading-lahiri").hidden = chart.input.ayanamsa === "lahiri";
+  $("reading-card").hidden = false;
+  setReadingStatus("ui.READING_WAIT");
+  try {
+    const res = await fetch("/api/reading", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(readingRequest(chart)),
+      signal: control.signal,
+    });
+    if (!res.ok || !res.body) {
+      const body = await res.json().catch(() => ({}));
+      return setReadingStatus(readingProblem(res.status, body.detail?.code));
+    }
+    const parser = createSseParser();
+    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+    let ended = false;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      for (const { event, data } of parser.push(value)) {
+        if (event === "chunk") {
+          $("reading").textContent += data;
+          if (!ended) setReadingStatus("ui.READING_RUNNING");
+        } else if (event === "done") {
+          ended = true;
+          setReadingStatus("ui.READING_DONE");
+        } else if (event === "error") {
+          ended = true;
+          setReadingStatus(readingProblem(200, data.code));
+        }
+      }
+    }
+    if (!ended) setReadingStatus(readingProblem(200, "interrupted"));
+  } catch {
+    if (!control.signal.aborted) setReadingStatus(readingProblem(0));
+  }
+}
+
+async function submit(request, { reading = true } = {}) {
   $("message").hidden = true;
   $("fold-choice").hidden = true;
   $("cast").disabled = true;
@@ -139,6 +197,7 @@ async function submit(request) {
     $("method").textContent = `${t("ui.AYANAMSA")}: ${body.ayanamsa.name} ${body.ayanamsa.dms} · ${body.chalit_method} · ` +
       `UTC ${body.birth.utc.replace("+00:00", "")} (${body.birth.tz}, UTC${body.birth.utc_offset})`;
     $("result").hidden = false;
+    if (reading) startReading(body);
   } catch (err) {
     showMessage(t("ui.ERR_GENERIC", "Something went wrong."), String(err));
   } finally {

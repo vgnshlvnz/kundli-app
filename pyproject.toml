@@ -8,6 +8,6 @@ exclude = ["modules/web"]
 dev = ["pytest>=8", "httpx2>=2.16"]
 
 [tool.pytest.ini_options]
-testpaths = ["tools/tests", "modules"]
+testpaths = ["tools/tests", "modules", "deploy/dgx/tests"]
 # importlib mode lets test files in different modules share names (e.g. two test_models.py).
 addopts = ["--import-mode=importlib", "-ra"]
