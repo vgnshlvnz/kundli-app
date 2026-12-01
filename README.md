@@ -4,7 +4,10 @@ A Vedic astrology chart app. You enter a birth date, time and place; the app dra
 directly below it, a placement table: where each graha is and what that placement is (rasi, nakshatra and pada,
 bhava by whole-sign and by bhava chalit, bhava categories, dignity, combustion, lordship and dispositor).
 
-All output is deterministic, rule-based calculation. **No LLM is used anywhere in the app.**
+The chart and the table are deterministic, rule-based calculation; no LLM takes part in them. Below them the
+deployed site also shows an optional **reading**: text written by the owner's own fine-tuned model from a chart
+calculated for the same birth (see [deploy/README.md](deploy/README.md)). The site is private: it sits behind
+Cloudflare Access and asks for a 6-digit code sent by email.
 
 > Status: all eight modules are built and tested (see [MODULES.md](MODULES.md)). Verification against reference
 > charts from established software is pending: the owner will supply them during the testing period
@@ -53,6 +56,9 @@ inside a plain Worker:
 - `deploy/cloudflare/` holds the Worker. It serves `modules/web/static` plus a generated `theme.css` as static
   assets and forwards only `/api/*` to one `basic` container instance (1/4 vCPU, 1 GiB), which sleeps after
   10 idle minutes. The container has no outbound network access.
+- `POST /api/reading` is the exception: the Worker sends it through a Cloudflare Tunnel to the reading service
+  on the model machine (`deploy/dgx/`). The gate and the reading are set up as described in
+  [deploy/README.md](deploy/README.md).
 - Containers need the Workers Paid plan. They are billed only while running; the first request after a sleep
   waits a few seconds for the container to start.
 

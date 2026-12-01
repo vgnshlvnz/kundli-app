@@ -136,6 +136,15 @@ ERR_NONEXISTENT_TIME = { en = "This local time did not exist at that place: the 
 ERR_PLACE_NOT_USABLE = { en = "This place cannot be used because its time zone is uncertain. Choose a city or state.", ta = "நேர மண்டலம் உறுதியில்லாததால் இந்த இடத்தைப் பயன்படுத்த இயலாது. நகரம் அல்லது மாநிலத்தைத் தேர்ந்தெடுக்கவும்.", sa = "समयमण्डलम् अनिश्चितम्, अतः इदं स्थानं न उपयोज्यम्। नगरं राज्यं वा चिनोतु।" }
 ERR_DATE_OUT_OF_RANGE = { en = "Dates from 1800 to 2399 are supported.", ta = "1800 முதல் 2399 வரையிலான தேதிகள் மட்டும்.", sa = "१८०० तः २३९९ पर्यन्तं वर्षाणि एव।" }
 ERR_GENERIC      = { en = "Something went wrong. Please check the details.", ta = "பிழை ஏற்பட்டது. விவரங்களைச் சரிபார்க்கவும்.", sa = "दोषः अभवत्। विवरणं परीक्षताम्।" }
+READING_TITLE    = { en = "Reading", ta = "பலன் விளக்கம்", sa = "फलविवरणम्" }
+READING_WAIT     = { en = "Preparing the reading. This takes a few minutes.", ta = "விளக்கம் தயாராகிறது. இதற்குச் சில நிமிடங்கள் ஆகும்.", sa = "विवरणं सज्जीक्रियते। कतिचन निमेषाः अपेक्षिताः।" }
+READING_RUNNING  = { en = "The reading is being written.", ta = "விளக்கம் எழுதப்படுகிறது.", sa = "विवरणं लिख्यते।" }
+READING_DONE     = { en = "Reading complete.", ta = "விளக்கம் முடிந்தது.", sa = "विवरणं समाप्तम्।" }
+READING_BUSY     = { en = "Other readings are running. Please try again in a few minutes.", ta = "வேறு விளக்கங்கள் நடந்து கொண்டிருக்கின்றன. சில நிமிடங்களில் மீண்டும் முயலவும்.", sa = "अन्यानि विवरणानि प्रचलन्ति। कतिपयनिमेषानन्तरं पुनः प्रयतताम्।" }
+READING_UNAVAILABLE = { en = "The reading is not available right now. The chart above is not affected.", ta = "விளக்கம் இப்போது கிடைக்கவில்லை. மேலே உள்ள ஜாதகம் பாதிக்கப்படவில்லை.", sa = "विवरणम् अधुना न लभ्यते। उपरि स्थिता कुण्डली अबाधिता।" }
+READING_FAILED   = { en = "The reading stopped before it finished.", ta = "விளக்கம் முடிவதற்கு முன் நின்றுவிட்டது.", sa = "विवरणं समाप्तेः पूर्वं स्थगितम्।" }
+READING_NOTE     = { en = "Written by an AI model from the calculated chart. In English only.", ta = "கணிக்கப்பட்ட ஜாதகத்திலிருந்து செயற்கை நுண்ணறிவு மாதிரி எழுதியது. ஆங்கிலத்தில் மட்டும்.", sa = "गणितकुण्डल्याः आधारेण कृत्रिमबुद्धिप्रतिरूपेण लिखितम्। केवलम् आङ्ग्लभाषायाम्।" }
+READING_LAHIRI   = { en = "The reading uses the Lahiri ayanamsa.", ta = "இந்த விளக்கம் லஹிரி அயனாம்சத்தைப் பயன்படுத்துகிறது.", sa = "अस्मिन् विवरणे लाहिरी-अयनांशः प्रयुज्यते।" }
 
 [language]
 en = { en = "English", ta = "ஆங்கிலம்",   sa = "आङ्ग्ल" }

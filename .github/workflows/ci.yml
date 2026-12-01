@@ -26,6 +26,9 @@ jobs:
         run: uv run pytest
       - name: Web unit tests
         run: node --version && node --test "modules/web/tests/*.test.js"
+      - name: Worker unit tests
+        working-directory: deploy/cloudflare
+        run: npm ci --ignore-scripts && npm test
 
   container:
     # The image deployed to Cloudflare Containers: its test stage runs the module

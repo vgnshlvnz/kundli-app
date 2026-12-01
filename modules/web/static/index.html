@@ -67,12 +67,21 @@
       <div class="table-wrap"><table id="placements" class="placements"></table></div>
       <p id="method" class="method"></p>
     </section>
+
+    <section id="reading-card" class="card reading" hidden aria-labelledby="reading-heading">
+      <h2 id="reading-heading" data-label="ui.READING_TITLE">Reading</h2>
+      <p id="reading-status" class="reading-status" role="status"></p>
+      <p id="reading-lahiri" class="hint" data-label="ui.READING_LAHIRI" hidden>The reading uses the Lahiri ayanamsa.</p>
+      <div class="reading-wrap" tabindex="0"><pre id="reading" class="reading-text" lang="en"></pre></div>
+      <p class="hint" data-label="ui.READING_NOTE">Written by an AI model from the calculated chart. In English only.</p>
+    </section>
   </main>
 
   <footer class="footer">
     <p>Calculations: Swiss Ephemeris (Astrodienst AG) via pyswisseph, GNU AGPL v3. This app: AGPL-3.0-or-later,
       <a href="https://github.com/vgnshlvnz/kundli-app">source code</a>.
-      Deterministic rules from the reference files; no AI is used.</p>
+      The chart and the table are deterministic rules from the reference files. The reading is written
+      by an AI model from that chart.</p>
   </footer>
 </body>
 </html>

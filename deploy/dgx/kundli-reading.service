@@ -1,0 +1,22 @@
+# systemd unit for the reading service on the model machine.
+# Install:  sudo cp kundli-reading.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#           sudo systemctl enable --now kundli-reading
+[Unit]
+Description=Kundli reading service (jyotish_agent.py behind an HTTP stream)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=vgnshlvnz
+WorkingDirectory=/home/vgnshlvnz/dataset/astrology/kundli/reading-service
+Environment=KUNDLI_AGENT_SCRIPT=/home/vgnshlvnz/dataset/astrology/kundli/jyotish_agent.py
+Environment=KUNDLI_MODEL_API=http://localhost:8001/v1
+Environment=KUNDLI_MODEL_NAME=astro
+ExecStart=/usr/bin/python3 -m uvicorn reading_service:app --host 127.0.0.1 --port 8090 --no-access-log
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

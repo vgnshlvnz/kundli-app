@@ -111,3 +111,53 @@ export function placeOption(place) {
   const note = place.usable ? "" : ` — ${place.note || ""}`;
   return `${place.label}${note}`;
 }
+
+// --- reading: text streamed from the model machine through POST /api/reading ----------------------------------
+
+// The reading is made for the birth exactly as the chart resolved it: same coordinates and the same UTC offset
+// (which already settles an ambiguous clock time). Offsets with seconds (old local mean time) go by zone name.
+export function readingRequest(chart) {
+  const { input, birth } = chart;
+  const offset = /^[+-]\d\d:\d\d$/.test(birth.utc_offset) ? birth.utc_offset : birth.tz;
+  return {
+    date: input.date, time: input.time, lat: input.place.latitude, lon: input.place.longitude, tz: offset,
+    place: input.place.label,
+  };
+}
+
+// Incremental parser for the Server-Sent Events the reading arrives as. push(text) returns the events completed
+// by that piece of text: { event, data } with data already JSON-decoded. Comment lines (keep-alives) are dropped.
+export function createSseParser() {
+  let buffer = "";
+  return {
+    push(text) {
+      buffer = (buffer + text).replace(/\r\n/g, "\n"); // on the whole buffer: a piece may end between \r and \n
+      const events = [];
+      let end;
+      while ((end = buffer.indexOf("\n\n")) >= 0) {
+        const block = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        let event = "message";
+        const data = [];
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) event = line.slice(6).trim();
+          else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+        }
+        if (!data.length) continue;
+        try {
+          events.push({ event, data: JSON.parse(data.join("\n")) });
+        } catch {
+          // a damaged event is skipped; the stream goes on
+        }
+      }
+      return events;
+    },
+  };
+}
+
+// The label key for a reading that could not start (HTTP status) or that ended with an error event.
+export function readingProblem(status, code = "") {
+  if (status === 429 || code === "busy") return "ui.READING_BUSY";
+  if (code === "agent_failed" || code === "timeout" || code === "interrupted") return "ui.READING_FAILED";
+  return "ui.READING_UNAVAILABLE";
+}

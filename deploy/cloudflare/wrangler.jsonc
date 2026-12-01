@@ -13,6 +13,16 @@
   "workers_dev": false,
   "preview_urls": false,
 
+  // The chart reading (POST /api/reading, src/reading.js). Values are filled in from the Zero Trust
+  // dashboard; see deploy/README.md. Two secrets go with them, set with `wrangler secret put`:
+  // READING_CLIENT_ID and READING_CLIENT_SECRET (the Access service token for READING_ORIGIN).
+  // While any of the five is empty the route answers 503 and the rest of the app is unaffected.
+  "vars": {
+    "READING_ORIGIN": "https://kundli-reading.vgnshlv.nz",
+    "ACCESS_TEAM_DOMAIN": "vgnshlvnz.cloudflareaccess.com",
+    "ACCESS_AUD": "8571eec5f9da684e94b031d55dafa8d4fc7edc288c43840c515fb31e7688302d"
+  },
+
   // build-assets.sh copies modules/web/static and writes theme.css from the palette.
   "build": { "command": "sh build-assets.sh" },
   "assets": {

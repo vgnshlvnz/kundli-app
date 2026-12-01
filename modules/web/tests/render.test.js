@@ -81,3 +81,55 @@ test("place options name why a place cannot be used", () => {
   assert.equal(placeOption({ label: "Chennai, India", usable: true }), "Chennai, India");
   assert.equal(placeOption({ label: "Malaysia", usable: false, note: "country centre" }), "Malaysia — country centre");
 });
+
+// --- reading ---------------------------------------------------------------------------------------------------
+
+import { createSseParser, readingProblem, readingRequest } from "../static/render.js";
+
+const chart = {
+  input: { date: "1992-03-11", time: "06:14:00", ayanamsa: "lahiri",
+           place: { label: "Kuala Lumpur, Malaysia", latitude: 3.139, longitude: 101.6869, tz: "Asia/Kuala_Lumpur" } },
+  birth: { tz: "Asia/Kuala_Lumpur", utc_offset: "+08:00" },
+};
+
+test("readingRequest sends the place and offset the chart was cast with", () => {
+  assert.deepEqual(readingRequest(chart), {
+    date: "1992-03-11", time: "06:14:00", lat: 3.139, lon: 101.6869, tz: "+08:00", place: "Kuala Lumpur, Malaysia",
+  });
+});
+
+test("readingRequest falls back to the zone name for an offset with seconds", () => {
+  const old = { ...chart, birth: { tz: "Asia/Kolkata", utc_offset: "+05:53:28" } };
+  assert.equal(readingRequest(old).tz, "Asia/Kolkata");
+  assert.equal(readingRequest({ ...chart, birth: { tz: "America/New_York", utc_offset: "-05:00" } }).tz, "-05:00");
+});
+
+test("SSE parser returns whole events however the text is cut", () => {
+  const stream = 'event: chunk\ndata: "┌─┐ a\\n"\n\n: keep-alive\n\nevent: chunk\r\ndata: "b"\r\n\r\nevent: done\ndata: {}\n\n';
+  const expected = [{ event: "chunk", data: "┌─┐ a\n" }, { event: "chunk", data: "b" }, { event: "done", data: {} }];
+  for (const size of [1, 2, 3, 7, 16, stream.length]) {
+    const parser = createSseParser();
+    const got = [];
+    for (let i = 0; i < stream.length; i += size) got.push(...parser.push(stream.slice(i, i + size)));
+    assert.deepEqual(got, expected, `piece size ${size}`);
+  }
+});
+
+test("SSE parser skips a damaged event and keeps an unfinished one for later", () => {
+  const parser = createSseParser();
+  assert.deepEqual(parser.push('event: chunk\ndata: {oops\n\nevent: error\ndata: {"code":"timeout"}\n\nevent: chunk\ndata: "x'), [
+    { event: "error", data: { code: "timeout" } },
+  ]);
+  assert.deepEqual(parser.push('y"\n\n'), [{ event: "chunk", data: "xy" }]);
+});
+
+test("readingProblem picks the message for each failure", () => {
+  assert.equal(readingProblem(429, "busy"), "ui.READING_BUSY");
+  assert.equal(readingProblem(200, "agent_failed"), "ui.READING_FAILED");
+  assert.equal(readingProblem(200, "timeout"), "ui.READING_FAILED");
+  assert.equal(readingProblem(200, "interrupted"), "ui.READING_FAILED");
+  assert.equal(readingProblem(503, "model_down"), "ui.READING_UNAVAILABLE");
+  assert.equal(readingProblem(401, "sign_in_required"), "ui.READING_UNAVAILABLE");
+  assert.equal(readingProblem(404), "ui.READING_UNAVAILABLE");
+  assert.equal(readingProblem(0), "ui.READING_UNAVAILABLE");
+});
