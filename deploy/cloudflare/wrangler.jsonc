@@ -19,8 +19,8 @@
   // While any of the five is empty the route answers 503 and the rest of the app is unaffected.
   "vars": {
     "READING_ORIGIN": "https://kundli-reading.vgnshlv.nz",
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "vgnshlvnz.cloudflareaccess.com",
+    "ACCESS_AUD": "8571eec5f9da684e94b031d55dafa8d4fc7edc288c43840c515fb31e7688302d"
   },
 
   // build-assets.sh copies modules/web/static and writes theme.css from the palette.
